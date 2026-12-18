@@ -1,58 +1,75 @@
-# Frontend assignment: "What do I do first?"
+# All work — 10 AM Studio Triage Redesign (React)
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A React redesign of the **All work** production studio tracker (`50` deliverables across `5` clients and `7` team members), built to surface late, blocked, and urgent work in under 5 seconds on both laptop and phone screens, in light and dark themes.
 
-![The starting screen](docs/starting-screen.png)
+---
 
-All names, clients and brands in this repo are made up.
+## The 3 Questions at 10 AM (Answered in < 5 Seconds)
 
-## Your task
+1. **"What is broken or already late right now?"**
+   - **Answered by:** The crimson **1. What's broken or late?** summary card at the top (`13` items: `10 overdue · 4 blocked`, with exact count) and the **Needs attention now** group pinned at the top of the list.
+   - **Why it failed before:** In the starting table, `Blocked`, `Client review`, and `In progress` shared the exact same orange diamond indicator, and overdue items only turned a small right-aligned date red. Now, overdue and blocked items are grouped first, carry a crimson left stripe, show relative days late (`4d late`), and `Blocked` has a distinct crimson badge with a ban icon.
+   - **Edge case handled:** Overdue `Client review` items (`WRD-104`, `WRD-123`, `WRD-124`) are placed in **Needs attention now** rather than **Waiting on client**, because an overdue external review requires someone on the team to chase the client today.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+2. **"What needs my team's action today, and who owns it?"**
+   - **Answered by:** The amber **2. What needs action today?** card (`Due today & urgent` separated from `Client review`), plus the **Team (10 AM Load)** section in the sidebar and owner filter dropdown.
+   - **Why it failed before:** Owner initials (`RM`, `PS`, `JT`, etc.) were unexplained in the UI despite `data/people-and-clients.json` containing full names and roles, and `Client review` items were mixed with internal `In progress` / `To do` items. Now, full names and roles are surfaced in the sidebar, owner filter, hover tooltips, and the detail drawer, and non-overdue `Client review` items are separated into **Waiting on client**.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+3. **"Which client or pipeline stage is slipping?"**
+   - **Answered by:** The **3. Which client is slipping?** card ranking all 5 clients by overdue/blocked count (`late/blk` pills vs `on track`), mirrored by alert badges on Clients and Production Stages (`Shoots & Pre-prod`, `Post-production`, `Deliveries & Social`) in the sidebar.
+   - **Why it failed before:** The original list was sorted by `WRD-101..150`, forcing you to mentally tally late items across 50 uniform rows. One click on any client pill or sidebar link isolates that client or stage immediately.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+---
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+## What Was Removed, Grouped, Moved, and Why
 
-**Time:** about 5 hours in total. Take up to 5 days.
+- **Grouped (Reordered by Triage Urgency):**
+  - Replaced the flat `WRD-101..150` table with five urgency buckets: **Needs attention now** -> **Due today & urgent** -> **Active pipeline** -> **Waiting on client** -> **Completed**.
+  - **Completed (`done`)** work is collapsed by default so finished tasks don't add noise at 10 am, while remaining one click away.
+  - Added a **Group by** selector (`Triage urgency`, `Client`, `Owner`, `Flat list`) and **Sort** selector so producers can pivot during standups.
 
-**AI tools are allowed.** Add a short note on how you used them.
+- **Consolidated (Zero Information Dropped):**
+  - Merged `Client` and `Brand` into one paired cell (`Client` / `Brand`), and tucked `WRD-ID` and `Type` cleanly under the job title. This eliminated horizontal overflow on laptop/tablet and allowed a true stacked card layout on mobile phones without dropping a single field from `data/work-items.json`.
+  - Moved the full edit/inspection controls (status and priority triage updates, full owner name + role cards, exact ISO date) into a click-to-open **Detail Drawer** (`WorkDetailDrawer`) so the list stays scannable.
 
-## Run it
+- **Removed / Replaced:**
+  - Removed the non-functional `Admin` and `Hiring` placeholder links from the sidebar.
+  - Replaced static client sidebar links with live interactive filters wired to `data/work-items.json` and `data/people-and-clients.json` (Production stages map cleanly to all 11 deliverable `type` values in the dataset).
+  - Replaced identical orange status diamonds with 5 distinct color + icon + shape combinations (`Blocked`, `Client review`, `In progress`, `To do`, `Done`).
 
-No install needed. From this folder:
+---
+
+## Features & States
+
+- **Real Data & Working Filters:** Fetches directly from `data/work-items.json` and `data/people-and-clients.json` (kept at `data/` as the single source of truth via Vite dev middleware and build copy). Search works across title, ID, client, brand, type, owner initials, and full owner names.
+- **Three Dataset States (Header Toggle):**
+  - `Normal (50)`: the real 50 items from `data/work-items.json`.
+  - `Empty (0)`: zero-data empty state with a recovery CTA (distinct from the "no filter matches" empty state).
+  - `Overloaded (5×)`: deterministically expands the real dataset to `250` items (`WRD-101`–`WRD-350`). To keep 250 items usable, low-urgency groups auto-collapse and groups paginate past 15 rows with a "Show all" button.
+- **Light & Dark Themes:** Editorial warm-paper light theme (`#f4f1e6`) and warm charcoal dark theme (`#151411`), persisted in `localStorage` and respecting system preference.
+- **Responsive:** Sticky sidebar + 6-column CSS grid rows on laptop; slide-out navigation drawer, collapsible filters, stacked work cards, and bottom-sheet detail drawer on phone.
+
+---
+
+## Run & Build Locally
 
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+To build the production bundle (ready for Vercel, Netlify, or GitHub Pages):
 
-## The data
+```bash
+npm run build
+npm run preview
+```
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+---
 
-You may add fields if your design needs them; say which and why.
+## Note on AI Tools Used
 
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+AI coding assistance (Antigravity / Gemini) was used to:
+- Analyze the dataset distribution (`work-items.json` and `people-and-clients.json`) and spot UX pitfalls such as overlapping `client_review` + overdue states and shared status indicator colors.
+- Scaffold the Vite + React component architecture, responsive CSS grid-to-card breakpoints, light/dark color tokens, and the deterministic 5× overload generator.
+- All design decisions, triage groupings, and build/UI verifications were reviewed and tested locally.

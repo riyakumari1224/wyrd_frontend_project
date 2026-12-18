@@ -770,6 +770,11 @@ h1 {
   background: var(--surface-hover);
 }
 
+.row-mobile-top,
+.row-mobile-footer {
+  display: contents;
+}
+
 .row-primary {
   min-width: 0;
   display: flex;
@@ -1249,6 +1254,10 @@ h1 {
 
   .mobile-filter-toggle {
     display: inline-flex;
+  }
+
+  .hide-on-mobile {
+    display: none;
   }
 
   .filter-selects.is-collapsed-mobile {
